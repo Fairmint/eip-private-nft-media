@@ -5,20 +5,22 @@ import type { Demo } from "../useDemo.js";
 /** Raw data on demand: the unlocked metadata and the step-by-step sharing trace. */
 export function Details({ demo }: { demo: Demo }) {
   const { grant, privateMetadata, viewerRead } = demo;
+  if (!privateMetadata && !grant) return null;
+  // Item values carry the content's identity, so new content starts collapsed.
   return (
     <Accordion variant="contained" multiple>
-      <Accordion.Item value="metadata">
-        <Accordion.Control disabled={!privateMetadata}>
-          Private metadata
-        </Accordion.Control>
-        <Accordion.Panel>
-          {privateMetadata && <Json value={privateMetadata} />}
-        </Accordion.Panel>
-      </Accordion.Item>
-      <Accordion.Item value="trace">
-        <Accordion.Control disabled={!grant}>Sharing trace</Accordion.Control>
-        <Accordion.Panel>
-          {grant && (
+      {privateMetadata && (
+        <Accordion.Item value={`metadata ${privateMetadata.image}`}>
+          <Accordion.Control>Private metadata</Accordion.Control>
+          <Accordion.Panel>
+            <Json value={privateMetadata} />
+          </Accordion.Panel>
+        </Accordion.Item>
+      )}
+      {grant && (
+        <Accordion.Item value={`trace ${grant.delegation_token}`}>
+          <Accordion.Control>Sharing trace</Accordion.Control>
+          <Accordion.Panel>
             <List type="ordered" size="sm" spacing={4} mb="sm">
               <List.Item>
                 Owner <Mono>{grant.owner}</Mono> granted{" "}
@@ -37,7 +39,7 @@ export function Details({ demo }: { demo: Demo }) {
                   </List.Item>
                   <List.Item>
                     The same JSON-bound proof{" "}
-                    {viewerRead.imageStatus < 400
+                    {viewerRead.imageOpened
                       ? "unexpectedly opened the private image"
                       : "was denied for the private image"}{" "}
                     (HTTP {viewerRead.imageStatus}).
@@ -48,17 +50,17 @@ export function Details({ demo }: { demo: Demo }) {
                 </>
               )}
             </List>
-          )}
-          {viewerRead && (
-            <>
-              <Text size="xs" c="dimmed" mb={4}>
-                JSON response
-              </Text>
-              <Json value={viewerRead.json} />
-            </>
-          )}
-        </Accordion.Panel>
-      </Accordion.Item>
+            {viewerRead && (
+              <>
+                <Text size="xs" c="dimmed" mb={4}>
+                  JSON response
+                </Text>
+                <Json value={viewerRead.json} />
+              </>
+            )}
+          </Accordion.Panel>
+        </Accordion.Item>
+      )}
     </Accordion>
   );
 }

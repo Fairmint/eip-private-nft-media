@@ -75,10 +75,7 @@ export async function readTokenUriWithRetry(tokenId: string): Promise<string> {
     }
   }
 
-  throw new Error(
-    `Token ${tokenId} could not be read. If it was just minted, wait a few seconds and load it again.`,
-    { cause: lastError },
-  );
+  throw new Error(`Token ${tokenId} could not be read.`, { cause: lastError });
 }
 
 async function delay(milliseconds: number): Promise<void> {

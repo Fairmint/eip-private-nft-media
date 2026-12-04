@@ -1,4 +1,4 @@
-import { Card, Grid, Group, Stack, Text, TextInput } from "@mantine/core";
+import { Grid, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
 import type { ReactNode } from "react";
 import { isAddressEqual } from "viem";
 
@@ -34,8 +34,8 @@ function Step(props: {
   children: ReactNode;
 }) {
   return (
-    <Card withBorder padding="md" h="100%">
-      <Group gap={6} mb="sm" wrap="nowrap">
+    <Paper withBorder p="md" h="100%">
+      <Group gap={6} mb="sm" mih={22} wrap="nowrap">
         <Text size="sm" c="dimmed">
           {props.number}
         </Text>
@@ -45,7 +45,7 @@ function Step(props: {
         {props.info}
       </Group>
       <Stack gap="xs">{props.children}</Stack>
-    </Card>
+    </Paper>
   );
 }
 
@@ -165,27 +165,21 @@ function ShareStep({ demo }: { demo: Demo }) {
           action="read"
           demo={demo}
           variant="default"
-          reason={
-            !grant
-              ? "Grant access first."
-              : account && !viewerActive
-                ? "Switch to the viewer's wallet."
-                : undefined
-          }
+          reason={grant ? undefined : "Grant access first."}
         >
           Read as viewer
         </ActionButton>
       </Group>
       {grant && !viewerRead && !viewerActive && (
         <Text size="xs" c="dimmed">
-          Granted. Switch your wallet to {shortAddress(grant.delegate)} to read.
+          Switch wallet to {shortAddress(grant.delegate)}.
         </Text>
       )}
       {viewerRead && (
         <Stack gap={2}>
           <Text size="sm">JSON read with one signature</Text>
           <Text size="sm">
-            Image {viewerRead.imageStatus < 400 ? "opened" : "locked"} (HTTP{" "}
+            Image {viewerRead.imageOpened ? "opened" : "locked"} (HTTP{" "}
             {viewerRead.imageStatus})
           </Text>
         </Stack>
@@ -194,10 +188,8 @@ function ShareStep({ demo }: { demo: Demo }) {
   );
 }
 
-function grantReason({ account, publicMetadata, viewer }: Demo) {
+function grantReason({ publicMetadata, viewer }: Demo) {
   if (!publicMetadata) return "Load a token first.";
   if (!viewer) return "Enter the viewer's address.";
-  if (account && isAddressEqual(account, viewer))
-    return "Enter an address other than yours.";
   return undefined;
 }

@@ -1,4 +1,4 @@
-import { Card, Center, Group, Image, Text } from "@mantine/core";
+import { Center, Group, Image, Paper, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 
 type Props = {
@@ -12,8 +12,8 @@ type Props = {
 export function MediaCard({ info, placeholder, src, title }: Props) {
   const height = { base: 150, sm: 300 };
   return (
-    <Card withBorder padding="sm">
-      <Group gap={4} mb="xs" wrap="nowrap">
+    <Paper withBorder p="sm">
+      <Group gap={4} mb="xs" mih={22} wrap="nowrap">
         <Text fw={500} size="sm">
           {title}
         </Text>
@@ -28,6 +28,6 @@ export function MediaCard({ info, placeholder, src, title }: Props) {
           </Text>
         </Center>
       )}
-    </Card>
+    </Paper>
   );
 }

@@ -18,34 +18,30 @@ import { useDemo } from "./useDemo.js";
 
 export function App() {
   const demo = useDemo();
-  const { privateMetadata, publicMetadata } = demo;
 
   return (
-    <Container size="lg" py="md">
-      <Stack gap="lg">
-        <Group gap="xs" align="baseline">
-          <Text fw={600}>Private NFT media</Text>
-          <Text size="sm" c="dimmed">
-            ERC-8291 demo
-          </Text>
-        </Group>
+    <Container size="lg" py="xl">
+      <Text fw={600} mb="xl">
+        Private NFT media{" "}
+        <Text span c="dimmed" fw={400}>
+          ERC-8291 demo
+        </Text>
+      </Text>
 
+      <Stack gap="lg">
         <Stack gap="sm">
-          <Group justify="flex-end" wrap="nowrap">
-            <Text size="sm" fw={500} truncate visibleFrom="sm" mr="auto">
-              {publicMetadata?.name}
-            </Text>
+          <Group justify="flex-end">
             <StatusButton demo={demo} />
           </Group>
           <SimpleGrid cols={2} spacing="sm">
             <MediaCard
               title="Public preview"
-              src={publicMetadata?.image}
+              src={demo.publicMetadata?.image}
               placeholder="No token"
             />
             <MediaCard
               title="Private image"
-              src={privateMetadata?.image}
+              src={demo.privateMetadata?.image}
               placeholder="Locked"
               info={
                 <InfoTip>
@@ -59,35 +55,35 @@ export function App() {
 
         <Steps demo={demo} />
         <Details demo={demo} />
+      </Stack>
 
-        <Group justify="space-between" gap="xs">
-          <Text size="xs" c="dimmed">
-            Reference demo on Base Sepolia, contract{" "}
-            <Anchor
-              href={`https://sepolia.basescan.org/address/${demoContractAddress}`}
-              target="_blank"
-              inherit
-            >
-              {shortAddress(demoContractAddress)}
-            </Anchor>
-            .
-          </Text>
-          <Group gap="md">
-            <Anchor
-              href="https://github.com/ethereum/ERCs/pull/1801"
-              target="_blank"
-              size="xs"
-            >
-              Specification
-            </Anchor>
-            <Anchor
-              href="https://github.com/Fairmint/eip-private-nft-media"
-              target="_blank"
-              size="xs"
-            >
-              Source
-            </Anchor>
-          </Group>
+      <Stack gap={4} mt={64}>
+        <Text size="xs" c="dimmed" ta="center">
+          Runs on Base Sepolia, contract{" "}
+          <Anchor
+            href={`https://sepolia.basescan.org/address/${demoContractAddress}`}
+            target="_blank"
+            inherit
+          >
+            {shortAddress(demoContractAddress)}
+          </Anchor>
+          .
+        </Text>
+        <Group gap="md" justify="center">
+          <Anchor
+            href="https://github.com/ethereum/ERCs/pull/1801"
+            target="_blank"
+            size="xs"
+          >
+            Specification
+          </Anchor>
+          <Anchor
+            href="https://github.com/Fairmint/eip-private-nft-media"
+            target="_blank"
+            size="xs"
+          >
+            Source
+          </Anchor>
         </Group>
       </Stack>
     </Container>

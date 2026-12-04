@@ -35,6 +35,7 @@ export function ActionButton({
         variant={variant}
         loading={demo.running === action}
         {...(why ? { "data-disabled": true } : {})}
+        aria-disabled={Boolean(why)}
         onClick={() => {
           if (!why) demo.run(action);
         }}

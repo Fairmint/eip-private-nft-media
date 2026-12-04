@@ -18,7 +18,6 @@ const toneColor: Record<Tone, string> = {
   idle: "gray",
   busy: "gray",
   ok: "teal",
-  warning: "yellow",
   error: "red",
 };
 
@@ -33,10 +32,8 @@ export function StatusButton({ demo }: { demo: Demo }) {
       <Button
         variant="light"
         color={toneColor[tone]}
-        size="xs"
-        radius="xl"
         maw="100%"
-        leftSection={demo.running ? <Loader size={12} color="gray" /> : null}
+        leftSection={demo.running ? <Loader size={14} color="gray" /> : null}
         onClick={open}
       >
         <Text span inherit truncate>
@@ -69,7 +66,7 @@ export function StatusButton({ demo }: { demo: Demo }) {
           )}
           {[...demo.log].reverse().map((entry, index) => (
             <Group key={index} gap="sm" wrap="nowrap" align="baseline">
-              <Text size="xs" c="dimmed" style={{ flexShrink: 0 }}>
+              <Text size="xs" c="dimmed" w={80} style={{ flexShrink: 0 }}>
                 {entry.at.toLocaleTimeString()}
               </Text>
               <Text

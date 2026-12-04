@@ -27,7 +27,7 @@ import {
   walletSigner,
 } from "./lib/wallet.js";
 
-export type Tone = "idle" | "busy" | "ok" | "warning" | "error";
+export type Tone = "idle" | "busy" | "ok" | "error";
 export type StatusEntry = { at: Date; text: string; tone: Tone };
 export type Action = "connect" | "mint" | "load" | "unlock" | "grant" | "read";
 
@@ -36,6 +36,7 @@ export type Grant = Delegation & { delegate: Address; owner: Address };
 
 /** What the viewer's single JSON-bound signature could and could not read. */
 export type ViewerRead = {
+  imageOpened: boolean;
   imageStatus: number;
   json: unknown;
   viewer: Address;
@@ -99,7 +100,7 @@ export function useDemo() {
     const tokenId = value.trim();
     if (!tokenId) throw new Error("Enter a token ID.");
     if (!/^(0|[1-9]\d*)$/u.test(tokenId)) {
-      throw new Error("Token ID must be an unsigned decimal number.");
+      throw new Error("Token ID must be a whole number.");
     }
     return tokenId;
   }
@@ -137,7 +138,7 @@ export function useDemo() {
   async function unlock(): Promise<void> {
     const owner = await connectIfNeeded();
     const metadata = requireMetadata();
-    setStatus("Sign the SIWE message to unlock the private image.");
+    setStatus("Sign the message in your wallet.");
     const authorization = await signForResource(
       metadata.private_media_uri,
       owner,
@@ -156,14 +157,14 @@ export function useDemo() {
     const metadata = requireMetadata();
     if (!viewer) throw new Error("Enter a valid viewer address.");
     if (isAddressEqual(owner, viewer)) {
-      throw new Error("Enter a different address to show third-party access.");
+      throw new Error("Enter an address other than yours.");
     }
     const documentUri = demoProtectedResourceUrl(
       metadata,
       "third-party-view.json",
     );
 
-    setStatus("Owner signs a JSON-only grant for the viewer.");
+    setStatus("Sign the JSON-only grant.");
     const authorization = await signForResource(
       documentUri,
       owner,
@@ -191,9 +192,7 @@ export function useDemo() {
     const metadata = requireMetadata();
     if (!grant) throw new Error("Grant access before reading as the viewer.");
     if (!isAddressEqual(active, grant.delegate)) {
-      throw new Error(
-        `Switch your wallet to ${shortAddress(grant.delegate)} to read as the viewer.`,
-      );
+      throw new Error(`Switch wallet to ${shortAddress(grant.delegate)}.`);
     }
     const documentUri = demoProtectedResourceUrl(
       metadata,
@@ -212,18 +211,23 @@ export function useDemo() {
       grant.delegation_token,
     );
 
-    setStatus("Checking that the JSON-bound proof cannot open the image.");
+    setStatus("Checking the image stays locked.");
     const imageResponse = await fetch(
       demoProtectedResourceUrl(metadata, "image.svg"),
       { headers },
     );
     const json = await fetchJson<unknown>(documentUri, { headers });
 
-    setViewerRead({ imageStatus: imageResponse.status, json, viewer: active });
+    setViewerRead({
+      imageOpened: imageResponse.ok,
+      imageStatus: imageResponse.status,
+      json,
+      viewer: active,
+    });
     if (imageResponse.ok) {
-      setStatus("The JSON grant also opened the image: too broad.", "error");
+      setStatus("The grant also opened the image.", "error");
     } else {
-      setStatus("One signature read the JSON; the image stayed locked.", "ok");
+      setStatus("JSON read; the image stayed locked.", "ok");
     }
   }
 

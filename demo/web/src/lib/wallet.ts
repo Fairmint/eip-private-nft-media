@@ -24,7 +24,7 @@ export type DemoSigner = {
 
 export function requireWallet(): EthereumProvider {
   if (!window.ethereum)
-    throw new Error("Install a wallet that injects window.ethereum.");
+    throw new Error("No browser wallet found. Install one to sign.");
   return window.ethereum;
 }
 
