@@ -3,90 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SIWE-Gated NFT Media Demo</title>
+    <title>Private NFT Media</title>
   </head>
   <body>
-    <main id="app">
-      <section class="toolbar">
-        <div>
-          <h1>SIWE-Gated NFT Media Demo</h1>
-          <p>
-            Mint on Base Sepolia, unlock the private image, and share one JSON
-            document.
-          </p>
-        </div>
-        <button id="connect">Connect wallet</button>
-      </section>
-
-      <p id="status" class="status" hidden></p>
-
-      <section class="grid">
-        <section class="panel">
-          <h2>1. Mint NFT</h2>
-          <div class="meta">
-            <span>Chain: Base Sepolia</span>
-            <span>Contract: <span id="contract">loading</span></span>
-          </div>
-          <div class="actions">
-            <button id="mint">Mint NFT</button>
-          </div>
-          <label>
-            Token ID
-            <input id="token-id" inputmode="numeric" />
-          </label>
-          <button id="load-token">Load metadata</button>
-        </section>
-
-        <section class="panel">
-          <h2>Public Image</h2>
-          <div id="public-image" class="image-slot"></div>
-        </section>
-
-        <section class="panel">
-          <h2>2. Unlock Private Image</h2>
-          <button id="unlock">Sign SIWE and unlock</button>
-          <pre id="private-metadata">Private metadata appears here.</pre>
-        </section>
-
-        <section class="panel">
-          <h2>Private Image</h2>
-          <div id="private-image" class="image-slot"></div>
-        </section>
-
-        <section class="panel wide">
-          <h2>3. Share One JSON Document</h2>
-          <p class="compact">
-            Enter a viewer address, grant that address access to one JSON
-            document, then switch wallets to read it as the viewer. This only
-            needs the public metadata from step 1.
-          </p>
-          <div class="meta">
-            <span
-              >Token owner:
-              <span id="delegation-owner">not connected</span></span
-            >
-            <span
-              >Third-party viewer:
-              <span id="delegation-delegate">not set</span></span
-            >
-          </div>
-          <label>
-            Third-party address
-            <input
-              id="delegate-address"
-              autocomplete="off"
-              inputmode="text"
-              placeholder="0x..."
-            />
-          </label>
-          <div class="actions">
-            <button id="grant-json">Grant JSON access</button>
-            <button id="read-delegated-json">Read as delegated wallet</button>
-          </div>
-          <pre id="delegation-output">Delegation result appears here.</pre>
-        </section>
-      </section>
-    </main>
-    <script type="module" src="/src/main.ts"></script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
