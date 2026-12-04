@@ -21,37 +21,35 @@ export function App() {
 
   return (
     <Container size="lg" py="xl">
-      <Text fw={600} mb="xl">
-        Private NFT media{" "}
-        <Text span c="dimmed" fw={400}>
-          ERC-8291 demo
+      <Group justify="space-between" wrap="nowrap" gap="md" mb="xl">
+        <Text fw={600}>
+          Private NFT media{" "}
+          <Text span c="dimmed" fw={400}>
+            ERC-8291 demo
+          </Text>
         </Text>
-      </Text>
+        <StatusButton demo={demo} />
+      </Group>
 
       <Stack gap="lg">
-        <Stack gap="sm">
-          <Group justify="flex-end">
-            <StatusButton demo={demo} />
-          </Group>
-          <SimpleGrid cols={2} spacing="sm">
-            <MediaCard
-              title="Public preview"
-              src={demo.publicMetadata?.image}
-              placeholder="No token"
-            />
-            <MediaCard
-              title="Private image"
-              src={demo.privateMetadata?.image}
-              placeholder="Locked"
-              info={
-                <InfoTip>
-                  The public metadata only points here. The token owner opens it
-                  by signing in (step 3).
-                </InfoTip>
-              }
-            />
-          </SimpleGrid>
-        </Stack>
+        <SimpleGrid cols={2} spacing="sm">
+          <MediaCard
+            title="Public preview"
+            src={demo.publicMetadata?.image}
+            placeholder="No token"
+          />
+          <MediaCard
+            title="Private image"
+            src={demo.privateMetadata?.image}
+            placeholder="Locked"
+            info={
+              <InfoTip>
+                The public metadata only points here. The token owner opens it
+                by signing in (step 3).
+              </InfoTip>
+            }
+          />
+        </SimpleGrid>
 
         <Steps demo={demo} />
         <Details demo={demo} />
