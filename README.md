@@ -89,9 +89,11 @@ This repository requires Node.js 24 and npm 11 or newer.
 
 ```bash
 npm ci
-npm run check
-npm run format:check
+npm run verify
 ```
+
+`npm run verify` runs what required CI runs (format check, build, typecheck, tests,
+demo build and smoke test). Run it before leaving draft.
 
 Run the local demo in separate terminals with `npm run demo:api` and
 `npm run demo:web`.
