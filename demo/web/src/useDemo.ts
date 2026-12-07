@@ -46,6 +46,8 @@ export type ViewerRead = {
 /** All demo state and the six actions. Components only render what this returns. */
 export function useDemo() {
   const [account, setAccount] = useState<Address>();
+  /** The account now, for an action that finishes after the wallet changed. */
+  const accountNow = useRef<Address>(undefined);
   /** Ids the active wallet holds; undefined until read. */
   const [heldTokens, setHeldTokens] = useState<string[]>();
   const [heldTokensFailed, setHeldTokensFailed] = useState(false);
@@ -110,10 +112,20 @@ export function useDemo() {
     setViewerRead(undefined);
   }
 
+  /** The owner's private image belongs to one account: another account loses it. */
+  function changeAccount(next: Address | undefined): void {
+    const previous = accountNow.current;
+    accountNow.current = next;
+    setAccount(next);
+    if (!previous || !next || !isAddressEqual(previous, next)) {
+      setPrivateMetadata(undefined);
+    }
+  }
+
   function bindWalletEvents(): void {
     if (walletEventsBound.current) return;
     walletEventsBound.current = onAccountsChanged((next) => {
-      setAccount(next);
+      changeAccount(next);
       setStatus(
         next
           ? `Active wallet changed to ${shortAddress(next)}.`
@@ -126,7 +138,7 @@ export function useDemo() {
   async function connectWallet(): Promise<Address> {
     bindWalletEvents();
     const connected = await requestAccount();
-    setAccount(connected);
+    changeAccount(connected);
     setStatus(`Connected ${shortAddress(connected)}.`, "ok");
     return connected;
   }
@@ -135,7 +147,7 @@ export function useDemo() {
   async function connectIfNeeded(): Promise<Address> {
     bindWalletEvents();
     const current = await activeAccount();
-    setAccount(current);
+    changeAccount(current);
     return current ?? connectWallet();
   }
 
@@ -184,11 +196,15 @@ export function useDemo() {
       owner,
       walletSigner(owner),
     );
-    setPrivateMetadata(
-      await fetchJson<PrivateMetadata>(metadata.private_media_uri, {
-        headers: demoAuthHeaders(authorization, owner),
-      }),
+    const unlocked = await fetchJson<PrivateMetadata>(
+      metadata.private_media_uri,
+      { headers: demoAuthHeaders(authorization, owner) },
     );
+    const now = accountNow.current;
+    if (!now || !isAddressEqual(now, owner)) {
+      throw new Error("The wallet changed before the image arrived.");
+    }
+    setPrivateMetadata(unlocked);
     setStatus("Private image unlocked.", "ok");
   }
 
