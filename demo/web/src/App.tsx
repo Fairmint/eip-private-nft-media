@@ -20,9 +20,9 @@ export function App() {
   const demo = useDemo();
 
   return (
-    <Container size="lg" py="xl">
+    <Container component="main" size="lg" py="xl">
       <Group justify="space-between" wrap="nowrap" gap="md" mb="xl">
-        <Text fw={600}>
+        <Text component="h1" size="md" fw={600} m={0}>
           Private NFT media{" "}
           <Text span c="dimmed" fw={400}>
             ERC-8291 demo

@@ -1,4 +1,5 @@
 import {
+  Button,
   Grid,
   Group,
   Paper,
@@ -102,17 +103,23 @@ function TokenStep({ demo }: { demo: Demo }) {
           if (id) demo.selectToken(id);
         }}
       />
-      <Group>
+      <Group gap="xs">
         <ActionButton action="mint" demo={demo} variant="default">
           Mint new
         </ActionButton>
+        {demo.heldTokensFailed && (
+          <Button variant="default" onClick={demo.rereadHeldTokens}>
+            Retry
+          </Button>
+        )}
       </Group>
     </Step>
   );
 }
 
-function tokenPlaceholder({ account, heldTokens }: Demo) {
+function tokenPlaceholder({ account, heldTokens, heldTokensFailed }: Demo) {
   if (!account) return "Connect to list yours";
+  if (heldTokensFailed) return "Could not read your tokens";
   if (!heldTokens) return "Reading your tokens…";
   if (!heldTokens.length) return "You hold none yet";
   return "Choose a token";

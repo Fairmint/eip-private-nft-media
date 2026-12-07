@@ -48,6 +48,10 @@ export function useDemo() {
   const [account, setAccount] = useState<Address>();
   /** Ids the active wallet holds; undefined until read. */
   const [heldTokens, setHeldTokens] = useState<string[]>();
+  const [heldTokensFailed, setHeldTokensFailed] = useState(false);
+  const [heldTokensRead, setHeldTokensRead] = useState(0);
+  /** Tokens minted here, kept in the list even if a lagging RPC node misses them. */
+  const mintedHere = useRef<{ owner: Address; id: string }[]>([]);
   const [tokenId, setTokenId] = useState<string>();
   const [viewerInput, setViewerInput] = useState("");
   const [publicMetadata, setPublicMetadata] = useState<PublicMetadata>();
@@ -60,19 +64,32 @@ export function useDemo() {
 
   const viewer = parseOptionalAddress(viewerInput);
 
-  // Re-read the held tokens whenever the active wallet changes.
+  // Read the held tokens when the wallet changes, after a mint, and on Retry.
   useEffect(() => {
     setHeldTokens(undefined);
+    setHeldTokensFailed(false);
     if (!account) return;
     let current = true;
     heldTokenIds(account).then(
-      (ids) => current && setHeldTokens(ids),
-      () => current && setStatus("Could not read your tokens.", "error"),
+      (ids) => {
+        if (!current) return;
+        const minted = mintedHere.current
+          .filter(
+            (m) => isAddressEqual(m.owner, account) && !ids.includes(m.id),
+          )
+          .map((m) => m.id);
+        setHeldTokens([...ids, ...minted]);
+      },
+      () => {
+        if (!current) return;
+        setHeldTokensFailed(true);
+        setStatus("Could not read your tokens.", "error");
+      },
     );
     return () => {
       current = false;
     };
-  }, [account]);
+  }, [account, heldTokensRead]);
 
   function setStatus(text: string, tone: Tone = "busy"): void {
     setLog((entries) => [...entries, { at: new Date(), text, tone }]);
@@ -123,13 +140,13 @@ export function useDemo() {
     return publicMetadata;
   }
 
+  /** Selects the token only once its metadata loaded, so a failure keeps the old one. */
   async function loadToken(id: string): Promise<void> {
-    setTokenId(id);
     setStatus(`Loading metadata for token ${id}.`);
     const tokenUri = await readTokenUriWithRetry(id);
-    setPublicMetadata(
-      await fetchJson<PublicMetadata>(demoMetadataUri(tokenUri)),
-    );
+    const metadata = await fetchJson<PublicMetadata>(demoMetadataUri(tokenUri));
+    setTokenId(id);
+    setPublicMetadata(metadata);
     setPrivateMetadata(undefined);
     clearGrant();
     setStatus(`Token ${id} loaded.`, "ok");
@@ -143,7 +160,8 @@ export function useDemo() {
     const hash = await submitMint(owner);
     setStatus(`Mint submitted: ${shortHash(hash)}. Waiting for Base Sepolia.`);
     const minted = await mintedTokenId(hash);
-    setHeldTokens((ids) => [...(ids ?? []), minted]);
+    mintedHere.current.push({ owner, id: minted });
+    rereadHeldTokens();
     await loadToken(minted);
     setStatus(`Minted token ${minted}.`, "ok");
   }
@@ -266,6 +284,10 @@ export function useDemo() {
       .finally(() => setRunning(undefined));
   }
 
+  function rereadHeldTokens(): void {
+    setHeldTokensRead((count) => count + 1);
+  }
+
   function selectToken(id: string): void {
     run("load", () => loadToken(id));
   }
@@ -280,10 +302,12 @@ export function useDemo() {
     changeViewer,
     grant,
     heldTokens,
+    heldTokensFailed,
     log,
     privateMetadata,
     publicMetadata,
     run,
+    rereadHeldTokens,
     running,
     selectToken,
     tokenId,
