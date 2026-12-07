@@ -119,7 +119,10 @@ function TokenStep({ demo }: { demo: Demo }) {
 
 function tokenPlaceholder({ account, heldTokens, heldTokensFailed }: Demo) {
   if (!account) return "Connect to list yours";
-  if (heldTokensFailed) return "Could not read your tokens";
+  if (heldTokensFailed)
+    return heldTokens?.length
+      ? "Some tokens could not be read"
+      : "Could not read your tokens";
   if (!heldTokens) return "Reading your tokens…";
   if (!heldTokens.length) return "You hold none yet";
   return "Choose a token";

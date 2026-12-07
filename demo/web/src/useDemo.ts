@@ -71,16 +71,21 @@ export function useDemo() {
     if (!account) return;
     let current = true;
     heldTokenIds(account).then(
-      (ids) => {
+      ({ held, unread }) => {
         if (!current) return;
         // A read that lists a minted token confirms it: stop adding it by hand.
         const ours = (m: { owner: Address }) =>
           isAddressEqual(m.owner, account);
         mintedHere.current = mintedHere.current.filter(
-          (m) => !(ours(m) && ids.includes(m.id)),
+          (m) => !(ours(m) && held.includes(m.id)),
         );
         const lagging = mintedHere.current.filter(ours).map((m) => m.id);
-        setHeldTokens([...ids, ...lagging]);
+        setHeldTokens([...held, ...lagging]);
+        // An unread id this page did not just mint may be one the wallet holds.
+        if (unread.some((id) => !lagging.includes(id))) {
+          setHeldTokensFailed(true);
+          setStatus("Could not read every token.", "error");
+        }
       },
       () => {
         if (!current) return;

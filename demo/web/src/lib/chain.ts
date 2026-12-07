@@ -60,8 +60,11 @@ export async function mintedTokenId(hash: Hex): Promise<string> {
 /**
  * Lists the demo tokens an address holds. The contract is not enumerable, but
  * its ids run 1 to nextTokenId - 1, so one multicall reads every owner.
+ * `unread` holds the ids whose owner could not be read.
  */
-export async function heldTokenIds(account: Address): Promise<string[]> {
+export async function heldTokenIds(
+  account: Address,
+): Promise<{ held: string[]; unread: string[] }> {
   const client = publicRpcClient();
   const next = await client.readContract({
     address: demoContractAddress,
@@ -70,7 +73,7 @@ export async function heldTokenIds(account: Address): Promise<string[]> {
   });
   const ids = Array.from({ length: Number(next) - 1 }, (_, i) => BigInt(i + 1));
   // A node behind the one that answered nextTokenId reverts ownerOf for the
-  // newest ids: count those as not held, and let the caller add its own mints.
+  // newest ids, so one failed id does not fail the whole list.
   const owners = await client.multicall({
     allowFailure: true,
     contracts: ids.map((id) => ({
@@ -81,11 +84,13 @@ export async function heldTokenIds(account: Address): Promise<string[]> {
     })),
   });
   // owners[i] is the owner of token i + 1.
-  return owners.flatMap((owner, i) =>
-    owner.status === "success" && isAddressEqual(owner.result, account)
-      ? [String(i + 1)]
-      : [],
-  );
+  const held: string[] = [];
+  const unread: string[] = [];
+  owners.forEach((owner, i) => {
+    if (owner.status !== "success") unread.push(String(i + 1));
+    else if (isAddressEqual(owner.result, account)) held.push(String(i + 1));
+  });
+  return { held, unread };
 }
 
 /** Reads tokenURI, retrying briefly because a just-minted token can lag on public RPCs. */
