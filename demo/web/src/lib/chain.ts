@@ -69,8 +69,10 @@ export async function heldTokenIds(account: Address): Promise<string[]> {
     functionName: "nextTokenId",
   });
   const ids = Array.from({ length: Number(next) - 1 }, (_, i) => BigInt(i + 1));
+  // A node behind the one that answered nextTokenId reverts ownerOf for the
+  // newest ids: count those as not held, and let the caller add its own mints.
   const owners = await client.multicall({
-    allowFailure: false,
+    allowFailure: true,
     contracts: ids.map((id) => ({
       address: demoContractAddress,
       abi: demoNftAbi,
@@ -80,7 +82,9 @@ export async function heldTokenIds(account: Address): Promise<string[]> {
   });
   // owners[i] is the owner of token i + 1.
   return owners.flatMap((owner, i) =>
-    isAddressEqual(owner, account) ? [String(i + 1)] : [],
+    owner.status === "success" && isAddressEqual(owner.result, account)
+      ? [String(i + 1)]
+      : [],
   );
 }
 
