@@ -104,7 +104,7 @@ export function useDemo() {
 
   function bindWalletEvents(): void {
     if (walletEventsBound.current) return;
-    onAccountsChanged((next) => {
+    walletEventsBound.current = onAccountsChanged((next) => {
       setAccount(next);
       setStatus(
         next
@@ -113,7 +113,6 @@ export function useDemo() {
         "idle",
       );
     });
-    walletEventsBound.current = true;
   }
 
   async function connectWallet(): Promise<Address> {

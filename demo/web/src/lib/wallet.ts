@@ -45,12 +45,15 @@ export async function activeAccount(): Promise<Address | undefined> {
   return accounts[0] ? getAddress(accounts[0]) : undefined;
 }
 
+/** Listens for account switches; false when no wallet is injected yet. */
 export function onAccountsChanged(
   handler: (account: Address | undefined) => void,
-): void {
-  window.ethereum?.on?.("accountsChanged", (accounts) =>
+): boolean {
+  if (!window.ethereum) return false;
+  window.ethereum.on?.("accountsChanged", (accounts) =>
     handler(accounts[0] ? getAddress(accounts[0]) : undefined),
   );
+  return true;
 }
 
 export async function ensureDemoChain(): Promise<void> {
