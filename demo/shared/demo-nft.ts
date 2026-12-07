@@ -10,6 +10,13 @@ export const demoNftAbi = [
   },
   {
     type: "function",
+    name: "nextTokenId",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
     name: "ownerOf",
     inputs: [{ name: "tokenId", type: "uint256" }],
     outputs: [{ name: "owner", type: "address" }],
@@ -65,6 +72,9 @@ export const demoChain = {
       name: "Basescan",
       url: "https://sepolia.basescan.org",
     },
+  },
+  contracts: {
+    multicall3: { address: "0xcA11bde05977b3631167028862bE2a173976CA11" },
   },
 } as const;
 

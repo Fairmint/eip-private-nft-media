@@ -4,6 +4,7 @@ import {
   custom,
   decodeEventLog,
   http,
+  isAddressEqual,
   type Address,
   type Hex,
 } from "viem";
@@ -54,6 +55,33 @@ export async function mintedTokenId(hash: Hex): Promise<string> {
   if (tokenId === undefined)
     throw new Error("Mint succeeded but token id was not found.");
   return String(tokenId);
+}
+
+/**
+ * Lists the demo tokens an address holds. The contract is not enumerable, but
+ * its ids run 1 to nextTokenId - 1, so one multicall reads every owner.
+ */
+export async function heldTokenIds(account: Address): Promise<string[]> {
+  const client = publicRpcClient();
+  const next = await client.readContract({
+    address: demoContractAddress,
+    abi: demoNftAbi,
+    functionName: "nextTokenId",
+  });
+  const ids = Array.from({ length: Number(next) - 1 }, (_, i) => BigInt(i + 1));
+  const owners = await client.multicall({
+    allowFailure: false,
+    contracts: ids.map((id) => ({
+      address: demoContractAddress,
+      abi: demoNftAbi,
+      functionName: "ownerOf" as const,
+      args: [id] as const,
+    })),
+  });
+  // owners[i] is the owner of token i + 1.
+  return owners.flatMap((owner, i) =>
+    isAddressEqual(owner, account) ? [String(i + 1)] : [],
+  );
 }
 
 /** Reads tokenURI, retrying briefly because a just-minted token can lag on public RPCs. */

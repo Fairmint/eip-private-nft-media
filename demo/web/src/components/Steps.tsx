@@ -1,4 +1,12 @@
-import { Grid, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
+import {
+  Grid,
+  Group,
+  Paper,
+  Select,
+  Stack,
+  Text,
+  TextInput,
+} from "@mantine/core";
 import type { ReactNode } from "react";
 import { isAddressEqual } from "viem";
 
@@ -68,35 +76,32 @@ function ConnectStep({ demo }: { demo: Demo }) {
 }
 
 function TokenStep({ demo }: { demo: Demo }) {
+  const { heldTokens, tokenId } = demo;
   return (
     <Step
       number={2}
       title="Choose a token"
       info={
         <InfoTip>
-          Load any token of the demo contract by its ID, or mint a new one.
-          Minting needs Base Sepolia test ETH.
+          The tokens of the demo contract your wallet holds. Mint one if you
+          have none; minting needs Base Sepolia test ETH.
         </InfoTip>
       }
     >
-      <Group gap="xs" wrap="nowrap">
-        <TextInput
-          aria-label="Token ID"
-          placeholder="Token ID"
-          inputMode="numeric"
-          value={demo.tokenIdInput}
-          disabled={Boolean(demo.running)}
-          onChange={(event) => demo.setTokenIdInput(event.currentTarget.value)}
-          style={{ flex: 1 }}
-        />
-        <ActionButton
-          action="load"
-          demo={demo}
-          reason={demo.tokenIdInput.trim() ? undefined : "Enter a token ID."}
-        >
-          Load
-        </ActionButton>
-      </Group>
+      <Select
+        aria-label="Your tokens"
+        placeholder={tokenPlaceholder(demo)}
+        data={(heldTokens ?? []).map((id) => ({
+          value: id,
+          label: `Token ${id}`,
+        }))}
+        value={tokenId && heldTokens?.includes(tokenId) ? tokenId : null}
+        disabled={!heldTokens?.length || Boolean(demo.running)}
+        allowDeselect={false}
+        onChange={(id) => {
+          if (id) demo.selectToken(id);
+        }}
+      />
       <Group>
         <ActionButton action="mint" demo={demo} variant="default">
           Mint new
@@ -104,6 +109,13 @@ function TokenStep({ demo }: { demo: Demo }) {
       </Group>
     </Step>
   );
+}
+
+function tokenPlaceholder({ account, heldTokens }: Demo) {
+  if (!account) return "Connect to list yours";
+  if (!heldTokens) return "Reading your tokens…";
+  if (!heldTokens.length) return "You hold none yet";
+  return "Choose a token";
 }
 
 function UnlockStep({ demo }: { demo: Demo }) {

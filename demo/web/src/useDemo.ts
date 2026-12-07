@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { isAddressEqual, type Address } from "viem";
 
 import { demoChain, demoContractAddress } from "../../shared/demo-nft.js";
@@ -14,6 +14,7 @@ import {
   type PublicMetadata,
 } from "./lib/api.js";
 import {
+  heldTokenIds,
   mintedTokenId,
   readTokenUriWithRetry,
   submitMint,
@@ -45,7 +46,9 @@ export type ViewerRead = {
 /** All demo state and the six actions. Components only render what this returns. */
 export function useDemo() {
   const [account, setAccount] = useState<Address>();
-  const [tokenIdInput, setTokenIdInput] = useState("");
+  /** Ids the active wallet holds; undefined until read. */
+  const [heldTokens, setHeldTokens] = useState<string[]>();
+  const [tokenId, setTokenId] = useState<string>();
   const [viewerInput, setViewerInput] = useState("");
   const [publicMetadata, setPublicMetadata] = useState<PublicMetadata>();
   const [privateMetadata, setPrivateMetadata] = useState<PrivateMetadata>();
@@ -56,6 +59,20 @@ export function useDemo() {
   const walletEventsBound = useRef(false);
 
   const viewer = parseOptionalAddress(viewerInput);
+
+  // Re-read the held tokens whenever the active wallet changes.
+  useEffect(() => {
+    setHeldTokens(undefined);
+    if (!account) return;
+    let current = true;
+    heldTokenIds(account).then(
+      (ids) => current && setHeldTokens(ids),
+      () => current && setStatus("Could not read your tokens.", "error"),
+    );
+    return () => {
+      current = false;
+    };
+  }, [account]);
 
   function setStatus(text: string, tone: Tone = "busy"): void {
     setLog((entries) => [...entries, { at: new Date(), text, tone }]);
@@ -96,12 +113,8 @@ export function useDemo() {
     return current ?? connectWallet();
   }
 
-  function requireTokenId(value = tokenIdInput): string {
-    const tokenId = value.trim();
-    if (!tokenId) throw new Error("Enter a token ID.");
-    if (!/^(0|[1-9]\d*)$/u.test(tokenId)) {
-      throw new Error("Token ID must be a whole number.");
-    }
+  function requireTokenId(): string {
+    if (!tokenId) throw new Error("Choose a token first.");
     return tokenId;
   }
 
@@ -110,16 +123,16 @@ export function useDemo() {
     return publicMetadata;
   }
 
-  async function loadToken(value = tokenIdInput): Promise<void> {
-    const tokenId = requireTokenId(value);
-    setStatus(`Loading metadata for token ${tokenId}.`);
-    const tokenUri = await readTokenUriWithRetry(tokenId);
+  async function loadToken(id: string): Promise<void> {
+    setTokenId(id);
+    setStatus(`Loading metadata for token ${id}.`);
+    const tokenUri = await readTokenUriWithRetry(id);
     setPublicMetadata(
       await fetchJson<PublicMetadata>(demoMetadataUri(tokenUri)),
     );
     setPrivateMetadata(undefined);
     clearGrant();
-    setStatus(`Token ${tokenId} loaded.`, "ok");
+    setStatus(`Token ${id} loaded.`, "ok");
   }
 
   async function mint(): Promise<void> {
@@ -129,10 +142,10 @@ export function useDemo() {
     setStatus("Confirm the mint transaction in your wallet.");
     const hash = await submitMint(owner);
     setStatus(`Mint submitted: ${shortHash(hash)}. Waiting for Base Sepolia.`);
-    const tokenId = await mintedTokenId(hash);
-    setTokenIdInput(tokenId);
-    await loadToken(tokenId);
-    setStatus(`Minted token ${tokenId}.`, "ok");
+    const minted = await mintedTokenId(hash);
+    setHeldTokens((ids) => [...(ids ?? []), minted]);
+    await loadToken(minted);
+    setStatus(`Minted token ${minted}.`, "ok");
   }
 
   async function unlock(): Promise<void> {
@@ -234,16 +247,16 @@ export function useDemo() {
   const actions: Record<Action, () => Promise<unknown>> = {
     connect: connectWallet,
     mint,
-    load: () => loadToken(),
+    load: () => loadToken(requireTokenId()),
     unlock,
     grant: grantAccess,
     read: readAsViewer,
   };
 
-  function run(action: Action): void {
+  function run(action: Action, task = actions[action]): void {
     if (running) return;
     setRunning(action);
-    void actions[action]()
+    void task()
       .catch((error: unknown) =>
         setStatus(
           error instanceof Error ? error.message : String(error),
@@ -251,6 +264,10 @@ export function useDemo() {
         ),
       )
       .finally(() => setRunning(undefined));
+  }
+
+  function selectToken(id: string): void {
+    run("load", () => loadToken(id));
   }
 
   function changeViewer(value: string): void {
@@ -262,13 +279,14 @@ export function useDemo() {
     account,
     changeViewer,
     grant,
+    heldTokens,
     log,
     privateMetadata,
     publicMetadata,
     run,
     running,
-    setTokenIdInput,
-    tokenIdInput,
+    selectToken,
+    tokenId,
     viewer,
     viewerInput,
     viewerRead,
