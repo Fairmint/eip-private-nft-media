@@ -60,11 +60,12 @@ export async function mintedTokenId(hash: Hex): Promise<string> {
 /**
  * Lists the demo tokens an address holds. The contract is not enumerable, but
  * its ids run 1 to nextTokenId - 1, so one multicall reads every owner.
- * `unread` holds the ids whose owner could not be read.
+ * `unread` holds the ids whose owner could not be read; ids above `lastId`
+ * were not asked about (the node had not seen them yet).
  */
 export async function heldTokenIds(
   account: Address,
-): Promise<{ held: string[]; unread: string[] }> {
+): Promise<{ held: string[]; unread: string[]; lastId: number }> {
   const client = publicRpcClient();
   const next = await client.readContract({
     address: demoContractAddress,
@@ -90,7 +91,7 @@ export async function heldTokenIds(
     if (owner.status !== "success") unread.push(String(i + 1));
     else if (isAddressEqual(owner.result, account)) held.push(String(i + 1));
   });
-  return { held, unread };
+  return { held, unread, lastId: ids.length };
 }
 
 /** Reads tokenURI, retrying briefly because a just-minted token can lag on public RPCs. */

@@ -71,13 +71,16 @@ export function useDemo() {
     if (!account) return;
     let current = true;
     heldTokenIds(account).then(
-      ({ held, unread }) => {
+      ({ held, unread, lastId }) => {
         if (!current) return;
-        // A read that lists a minted token confirms it: stop adding it by hand.
+        // Add a token minted here by hand only until a read settles its owner
+        // (listed here, or held by someone else after a transfer).
         const ours = (m: { owner: Address }) =>
           isAddressEqual(m.owner, account);
+        const unsettled = (id: string) =>
+          unread.includes(id) || Number(id) > lastId;
         mintedHere.current = mintedHere.current.filter(
-          (m) => !(ours(m) && held.includes(m.id)),
+          (m) => !ours(m) || unsettled(m.id),
         );
         const lagging = mintedHere.current.filter(ours).map((m) => m.id);
         setHeldTokens([...held, ...lagging]);
