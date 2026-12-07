@@ -1,12 +1,14 @@
 {
   "extends": "./tsconfig.test.json",
   "compilerOptions": {
-    "lib": ["ES2022", "DOM"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
     "types": ["node", "vite/client"]
   },
   "include": [
     "api/**/*.ts",
     "demo/**/*.ts",
+    "demo/**/*.tsx",
     "examples/**/*.ts",
     "scripts/**/*.ts",
     "src/**/*.ts",
