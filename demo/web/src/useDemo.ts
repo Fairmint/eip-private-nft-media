@@ -50,7 +50,7 @@ export function useDemo() {
   const [heldTokens, setHeldTokens] = useState<string[]>();
   const [heldTokensFailed, setHeldTokensFailed] = useState(false);
   const [heldTokensRead, setHeldTokensRead] = useState(0);
-  /** Tokens minted here, kept in the list even if a lagging RPC node misses them. */
+  /** Tokens minted here that no ownership read has listed yet (a lagging RPC node). */
   const mintedHere = useRef<{ owner: Address; id: string }[]>([]);
   const [tokenId, setTokenId] = useState<string>();
   const [viewerInput, setViewerInput] = useState("");
@@ -73,12 +73,14 @@ export function useDemo() {
     heldTokenIds(account).then(
       (ids) => {
         if (!current) return;
-        const minted = mintedHere.current
-          .filter(
-            (m) => isAddressEqual(m.owner, account) && !ids.includes(m.id),
-          )
-          .map((m) => m.id);
-        setHeldTokens([...ids, ...minted]);
+        // A read that lists a minted token confirms it: stop adding it by hand.
+        const ours = (m: { owner: Address }) =>
+          isAddressEqual(m.owner, account);
+        mintedHere.current = mintedHere.current.filter(
+          (m) => !(ours(m) && ids.includes(m.id)),
+        );
+        const lagging = mintedHere.current.filter(ours).map((m) => m.id);
+        setHeldTokens([...ids, ...lagging]);
       },
       () => {
         if (!current) return;
