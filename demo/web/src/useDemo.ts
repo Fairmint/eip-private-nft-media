@@ -46,8 +46,9 @@ export type ViewerRead = {
 /** All demo state and the six actions. Components only render what this returns. */
 export function useDemo() {
   const [account, setAccount] = useState<Address>();
-  /** The account now, for an action that finishes after the wallet changed. */
   const accountNow = useRef<Address>(undefined);
+  /** Counts account changes, so an action can tell one happened while it ran. */
+  const accountChanges = useRef(0);
   /** Ids the active wallet holds; undefined until read. */
   const [heldTokens, setHeldTokens] = useState<string[]>();
   const [heldTokensFailed, setHeldTokensFailed] = useState(false);
@@ -118,6 +119,7 @@ export function useDemo() {
     accountNow.current = next;
     setAccount(next);
     if (!previous || !next || !isAddressEqual(previous, next)) {
+      accountChanges.current += 1;
       setPrivateMetadata(undefined);
     }
   }
@@ -189,6 +191,7 @@ export function useDemo() {
 
   async function unlock(): Promise<void> {
     const owner = await connectIfNeeded();
+    const changes = accountChanges.current;
     const metadata = requireMetadata();
     setStatus("Sign the message in your wallet.");
     const authorization = await signForResource(
@@ -200,8 +203,8 @@ export function useDemo() {
       metadata.private_media_uri,
       { headers: demoAuthHeaders(authorization, owner) },
     );
-    const now = accountNow.current;
-    if (!now || !isAddressEqual(now, owner)) {
+    // Even a switch away and back again needs a new signature.
+    if (accountChanges.current !== changes) {
       throw new Error("The wallet changed before the image arrived.");
     }
     setPrivateMetadata(unlocked);
