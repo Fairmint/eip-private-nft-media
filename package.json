@@ -49,6 +49,7 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
     "test": "vitest run --exclude \"dist/**\"",
     "check": "npm run typecheck && npm run test && npm run demo:build && npm run demo:smoke",
+    "verify": "npm run format:check && npm run build && npm run check",
     "format": "prettier --write \"**/*.{md,json,ts,tsx,mjs,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{md,json,ts,tsx,mjs,yml,yaml}\""
   },
