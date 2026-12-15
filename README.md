@@ -1,7 +1,7 @@
 # eip-private-nft-media
 
 Reference implementation for
-[ERC-8291: SIWE-Gated NFT Media URI](https://github.com/ethereum/ERCs/pull/1801)
+[ERC-8291: SIWE-Gated NFT Media URI](https://github.com/ethereum/ERCs/pull/2359)
 (**Draft**).
 
 The draft adds a `private_media_uri` field to public ERC-721 or ERC-1155
@@ -12,7 +12,7 @@ only after the server rechecks token authorization or a server policy.
 > [!IMPORTANT]
 > ERC-8291 is a **Draft**. It is not an adopted Ethereum standard or
 > production-grade private storage. Follow
-> [PR #1801](https://github.com/ethereum/ERCs/pull/1801) and the
+> [PR #2359](https://github.com/ethereum/ERCs/pull/2359) and the
 > [Magicians discussion](https://ethereum-magicians.org/t/erc-8291-siwe-gated-nft-media-uri/28708).
 
 ## Read by depth
@@ -21,7 +21,7 @@ only after the server rechecks token authorization or a server policy.
   the progressive protocol, implementation, security, and demo guide.
 - [Docs index](docs/README.md) points at the official ERC-8291 draft (do not
   duplicate the ERC text in this repo).
-- Spec draft: [ethereum/ERCs#1801](https://github.com/ethereum/ERCs/pull/1801)
+- Spec draft: [ethereum/ERCs#2359](https://github.com/ethereum/ERCs/pull/2359)
 - [Demo guide](demo/README.md) runs the browser-to-resource-server flow and
   explains the production boundary.
 - [Ethereum Magicians discussion](https://ethereum-magicians.org/t/erc-8291-siwe-gated-nft-media-uri/28708)

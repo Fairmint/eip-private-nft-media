@@ -1,14 +1,14 @@
 # Documentation
 
 This repository is the **reference implementation** for
-[ERC-8291: SIWE-Gated NFT Media URI](https://github.com/ethereum/ERCs/pull/1801)
+[ERC-8291: SIWE-Gated NFT Media URI](https://github.com/ethereum/ERCs/pull/2359)
 (**Draft**).
 
 Do not duplicate the ERC text here. Use the official draft:
 
-- Spec draft (PR): https://github.com/ethereum/ERCs/pull/1801
+- Spec draft (PR): https://github.com/ethereum/ERCs/pull/2359
 - Rendered file on PR branch:
-  https://github.com/HardlyDifficult/ERCs/blob/codex/siwe-gated-nft-media-uri/ERCS/erc-8291.md
+  https://github.com/Fairmint/ERCs/blob/erc-8291/ERCS/erc-8291.md
 - Magicians discussion:
   https://ethereum-magicians.org/t/erc-8291-siwe-gated-nft-media-uri/28708
 
