@@ -69,7 +69,7 @@ export function App() {
         </Text>
         <Group gap="md" justify="center">
           <Anchor
-            href="https://github.com/ethereum/ERCs/pull/1801"
+            href="https://github.com/ethereum/ERCs/pull/2359"
             target="_blank"
             size="xs"
           >

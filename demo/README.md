@@ -1,7 +1,7 @@
 # Private NFT media demo
 
 The demo exercises the browser-to-resource-server flow described in
-[ERC-8291 (Draft)](https://github.com/ethereum/ERCs/pull/1801). See
+[ERC-8291 (Draft)](https://github.com/ethereum/ERCs/pull/2359). See
 [docs/README.md](../docs/README.md) for official links. It is a local and
 hosted reference, not production authorization infrastructure.
 
